@@ -1,0 +1,71 @@
+// The API contract. Both apps import from here.
+// Changes to this file need approval from both developers.
+import { z } from "zod";
+
+export const Role = z.enum(["ADMIN", "MEMBER", "VIEWER"]);
+export type Role = z.infer<typeof Role>;
+
+export const Task = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1).max(200),
+  description: z.string().nullable(),
+  columnId: z.string().uuid(),
+  position: z.number(),
+  version: z.number().int(),
+});
+export type Task = z.infer<typeof Task>;
+
+export const Column = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  position: z.number(),
+  boardId: z.string().uuid(),
+});
+export type Column = z.infer<typeof Column>;
+
+export const Board = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  workspaceId: z.string().uuid(),
+});
+export type Board = z.infer<typeof Board>;
+
+// ---- Request bodies ----
+export const CreateTaskBody = Task.pick({ title: true, description: true, columnId: true });
+export type CreateTaskBody = z.infer<typeof CreateTaskBody>;
+
+export const UpdateTaskBody = z.object({
+  title: z.string().min(1).max(200).optional(),
+  description: z.string().nullable().optional(),
+  version: z.number().int(),
+});
+export type UpdateTaskBody = z.infer<typeof UpdateTaskBody>;
+
+export const MoveTaskBody = z.object({
+  columnId: z.string().uuid(),
+  position: z.number(),
+  version: z.number().int(),
+});
+export type MoveTaskBody = z.infer<typeof MoveTaskBody>;
+
+export const CreateInviteBody = z.object({
+  email: z.string().email(),
+  role: Role,
+});
+export type CreateInviteBody = z.infer<typeof CreateInviteBody>;
+
+// ---- WebSocket events ----
+export const ClientEvent = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("board.join"), boardId: z.string().uuid() }),
+  z.object({ type: z.literal("board.leave"), boardId: z.string().uuid() }),
+]);
+export type ClientEvent = z.infer<typeof ClientEvent>;
+
+export const ServerEvent = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("task.created"), task: Task }),
+  z.object({ type: z.literal("task.updated"), task: Task }),
+  z.object({ type: z.literal("task.moved"), task: Task }),
+  z.object({ type: z.literal("task.deleted"), taskId: z.string().uuid() }),
+  z.object({ type: z.literal("presence"), userIds: z.array(z.string().uuid()) }),
+]);
+export type ServerEvent = z.infer<typeof ServerEvent>;

@@ -1,1 +1,51 @@
 # RealTimeTaskBoard
+
+A collaborative task board with live updates, sign-in and roles.
+
+**Stack:** React + TypeScript (Vite) · Node + Express · Postgres + Prisma · WebSockets · Playwright · GitHub Actions · AWS
+
+## Repo layout
+
+```
+apps/web/         React front end
+apps/api/         Node back end (REST + WebSocket server)
+packages/shared/  API contract: Zod schemas + WebSocket event types
+prisma/           Database schema, migrations, seed data
+e2e/              Playwright end-to-end tests
+.github/workflows CI pipeline
+```
+
+See [CONTRACT.md](CONTRACT.md) for the endpoints and events.
+
+## Getting started
+
+Requires Node 20 and Docker.
+
+```bash
+npm install
+cp .env.example .env
+npm run db:up        # start Postgres
+npm run db:migrate   # create tables
+npm run db:seed      # add a demo user, workspace and board
+npm run dev:api      # http://localhost:4000
+npm run dev:web      # http://localhost:5173
+```
+
+## Who owns what
+
+| Area | Owner |
+|---|---|
+| Live updates (WebSocket server + client), board UI, drag and drop, task API | Jacob |
+| Docker, GitHub Actions, AWS deployment, load testing | Jacob |
+| Sign-in (OAuth), sessions, workspaces, invites, roles and permission checks | Her |
+| Login and settings pages, Playwright E2E tests | Her |
+| `packages/shared`, `prisma/schema.prisma`, `CONTRACT.md` | Both — every change needs both approvals |
+
+## Working agreement
+
+- Small PRs (a day or two of work); the other person reviews every one.
+- Pull `main` every day or two.
+
+## Architecture diagram
+
+TODO

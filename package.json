@@ -1,0 +1,25 @@
+{
+  "name": "realtime-taskboard",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w @taskboard/api",
+    "dev:web": "npm run dev -w @taskboard/web",
+    "build": "npm run build -w @taskboard/shared && npm run build -w @taskboard/api && npm run build -w @taskboard/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:up": "docker compose up -d",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "prisma": "^5.22.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}
