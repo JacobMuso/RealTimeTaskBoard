@@ -9,13 +9,13 @@ The source of truth for request/response shapes and WebSocket events is
 | Method | Path | Body | Returns | Minimum role | Owner |
 |---|---|---|---|---|---|
 | GET | `/health` | — | `{ ok: true }` | none | Jacob |
-| GET | `/auth/me` | — | current user | signed in | Her |
-| GET | `/boards/:id` | — | board + columns + tasks | VIEWER | Her |
+| GET | `/auth/me` | — | current user | signed in | Carolyn G |
+| GET | `/boards/:id` | — | board + columns + tasks | VIEWER | Carolyn G |
 | POST | `/tasks` | `CreateTaskBody` | `Task` | MEMBER | Jacob |
 | PATCH | `/tasks/:id` | `UpdateTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
 | PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
 | DELETE | `/tasks/:id` | — | 204 | MEMBER | Jacob |
-| POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Her |
+| POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
 
 ## WebSocket (`/ws`)
 

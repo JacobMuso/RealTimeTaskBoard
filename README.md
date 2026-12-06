@@ -19,7 +19,7 @@ See [CONTRACT.md](CONTRACT.md) for the endpoints and events.
 
 ## Getting started
 
-Requires Node 20 and Docker.
+Requires Node 24 and Docker.
 
 ```bash
 npm install
@@ -37,8 +37,8 @@ npm run dev:web      # http://localhost:5173
 |---|---|
 | Live updates (WebSocket server + client), board UI, drag and drop, task API | Jacob |
 | Docker, GitHub Actions, AWS deployment, load testing | Jacob |
-| Sign-in (OAuth), sessions, workspaces, invites, roles and permission checks | Her |
-| Login and settings pages, Playwright E2E tests | Her |
+| Sign-in (OAuth), sessions, workspaces, invites, roles and permission checks | Carolyn G |
+| Login and settings pages, Playwright E2E tests | Carolyn G |
 | `packages/shared`, `prisma/schema.prisma`, `CONTRACT.md` | Both — every change needs both approvals |
 
 ## Working agreement
