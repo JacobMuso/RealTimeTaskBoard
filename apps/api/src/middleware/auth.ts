@@ -7,8 +7,8 @@ export interface AuthedRequest extends Request {
 }
 
 export function authMiddleware(req: AuthedRequest, _res: Response, next: NextFunction) {
-  // Stand-in user from prisma/seed.ts so the board can be built before auth exists.
-  req.user = { id: "dev-user", email: "dev@taskboard.local" };
+  // Stand-in user: must match DEV_USER_ID in prisma/seed.ts so it points at a real row.
+  req.user = { id: "00000000-0000-4000-8000-000000000001", email: "dev@taskboard.local" };
   next();
 }
 
