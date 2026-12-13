@@ -11,9 +11,9 @@ The source of truth for request/response shapes and WebSocket events is
 | GET | `/health` | — | `{ ok: true }` | none | Jacob |
 | GET | `/auth/me` | — | current user | signed in | Carolyn G |
 | GET | `/boards/:id` | — | board + columns + tasks | VIEWER | Carolyn G |
-| POST | `/tasks` | `CreateTaskBody` | `Task` | MEMBER | Jacob |
+| POST | `/tasks` | `CreateTaskBody` | `Task` (201), added at the bottom of the column | MEMBER | Jacob |
 | PATCH | `/tasks/:id` | `UpdateTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
-| PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
+| PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`; 409 if the version is stale; 400 `CROSS_BOARD_MOVE` if the column is on another board | MEMBER | Jacob |
 | DELETE | `/tasks/:id` | — | 204 | MEMBER | Jacob |
 | POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
 
