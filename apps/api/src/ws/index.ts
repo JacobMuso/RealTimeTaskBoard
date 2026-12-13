@@ -16,7 +16,15 @@ export function attachWebSocketServer(server: Server) {
   wss.on("connection", (socket) => {
     // TODO: authenticate the connection (shared work with auth workstream, week 5)
     socket.on("message", (raw) => {
-      const parsed = ClientEvent.safeParse(JSON.parse(raw.toString()));
+      // A malformed message must not crash the server: JSON.parse throws on bad input,
+      // and an exception thrown inside this event handler would stop the whole process.
+      let message: unknown;
+      try {
+        message = JSON.parse(raw.toString());
+      } catch {
+        return;
+      }
+      const parsed = ClientEvent.safeParse(message);
       if (!parsed.success) return;
       const { type, boardId } = parsed.data;
       if (type === "board.join") {

@@ -54,6 +54,17 @@ export const CreateInviteBody = z.object({
 });
 export type CreateInviteBody = z.infer<typeof CreateInviteBody>;
 
+// ---- Errors ----
+// Every non-2xx response from the API has this shape.
+export const ApiErrorBody = z.object({
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    details: z.unknown().optional(),
+  }),
+});
+export type ApiErrorBody = z.infer<typeof ApiErrorBody>;
+
 // ---- WebSocket events ----
 export const ClientEvent = z.discriminatedUnion("type", [
   z.object({ type: z.literal("board.join"), boardId: z.string().uuid() }),

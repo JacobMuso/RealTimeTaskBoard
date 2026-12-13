@@ -17,6 +17,25 @@ The source of truth for request/response shapes and WebSocket events is
 | DELETE | `/tasks/:id` | — | 204 | MEMBER | Jacob |
 | POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
 
+## Errors
+
+Every non-2xx response has the same body (`ApiErrorBody` in `packages/shared`):
+
+```json
+{ "error": { "code": "VERSION_CONFLICT", "message": "Task was changed by someone else", "details": {} } }
+```
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | Body failed its Zod schema. `details` lists `{ path, message }` for each problem. |
+| 400 | `INVALID_JSON` | Body isn't valid JSON |
+| 400 | other codes | A rule specific to the route, e.g. `CROSS_BOARD_MOVE` |
+| 401 | `UNAUTHENTICATED` | Not signed in (Carolyn, week 2) |
+| 403 | `FORBIDDEN` | Signed in but the role is too low (Carolyn, week 4) |
+| 404 | `NOT_FOUND` | No such record or route |
+| 409 | `VERSION_CONFLICT` | The `version` sent is stale. `details.current` is the latest copy. |
+| 500 | `INTERNAL` | Bug on the server; details are logged, not sent |
+
 ## WebSocket (`/ws`)
 
 All changes go through REST. After a change is saved, the server sends the matching event
