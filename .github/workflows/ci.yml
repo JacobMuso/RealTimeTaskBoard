@@ -1,4 +1,5 @@
-# Owner: real-time & infra workstream.
+# Owner: real-time & infra workstream (Jacob).
+# Runs on every pull request and on every push to main.
 name: CI
 
 on:
@@ -9,13 +10,38 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    # A throwaway Postgres for the API integration tests, matching docker-compose.yml.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: taskboard
+          POSTGRES_PASSWORD: taskboard
+          POSTGRES_DB: taskboard
+        ports:
+          - 5432:5432
+        # Don't start the steps until Postgres accepts connections.
+        options: >-
+          --health-cmd "pg_isready -U taskboard"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://taskboard:taskboard@localhost:5432/taskboard
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install
+          cache: npm
+      - run: npm ci
       - run: npx prisma generate
+      - run: npx prisma migrate deploy
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
-      # TODO: Postgres service, migrations, Playwright E2E, deploy to AWS
+      - run: npm test
+      # TODO: Playwright E2E (Carolyn, week 6), deploy to AWS (Jacob, week 6)
