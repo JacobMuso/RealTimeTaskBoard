@@ -48,6 +48,23 @@ export const MoveTaskBody = z.object({
 });
 export type MoveTaskBody = z.infer<typeof MoveTaskBody>;
 
+export const CreateColumnBody = z.object({
+  boardId: z.string().uuid(),
+  name: z.string().min(1).max(100),
+});
+export type CreateColumnBody = z.infer<typeof CreateColumnBody>;
+
+// Rename and/or reorder a column. At least one field is required.
+export const UpdateColumnBody = z
+  .object({
+    name: z.string().min(1).max(100).optional(),
+    position: z.number().optional(),
+  })
+  .refine((body) => body.name !== undefined || body.position !== undefined, {
+    message: "Provide name, position or both",
+  });
+export type UpdateColumnBody = z.infer<typeof UpdateColumnBody>;
+
 export const CreateInviteBody = z.object({
   email: z.string().email(),
   role: Role,
@@ -77,6 +94,10 @@ export const ServerEvent = z.discriminatedUnion("type", [
   z.object({ type: z.literal("task.updated"), task: Task }),
   z.object({ type: z.literal("task.moved"), task: Task }),
   z.object({ type: z.literal("task.deleted"), taskId: z.string().uuid() }),
+  z.object({ type: z.literal("column.created"), column: Column }),
+  z.object({ type: z.literal("column.updated"), column: Column }),
+  // Deleting a column also deletes its tasks; clients drop them without separate task.deleted events.
+  z.object({ type: z.literal("column.deleted"), columnId: z.string().uuid() }),
   z.object({ type: z.literal("presence"), userIds: z.array(z.string().uuid()) }),
 ]);
 export type ServerEvent = z.infer<typeof ServerEvent>;

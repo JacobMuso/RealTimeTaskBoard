@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./http.js";
 import { authMiddleware } from "./middleware/auth.js";
 import { authRouter } from "./routes/auth.js";
 import { boardsRouter } from "./routes/boards.js";
+import { columnsRouter } from "./routes/columns.js";
 import { tasksRouter } from "./routes/tasks.js";
 import { attachWebSocketServer } from "./ws/index.js";
 
@@ -17,6 +18,7 @@ export function createAppServer() {
   app.use("/auth", authRouter);
   app.use(authMiddleware);
   app.use("/boards", boardsRouter);
+  app.use("/columns", columnsRouter);
   app.use("/tasks", tasksRouter);
 
   // These two must come after every route.

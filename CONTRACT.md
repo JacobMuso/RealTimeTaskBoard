@@ -15,6 +15,9 @@ The source of truth for request/response shapes and WebSocket events is
 | PATCH | `/tasks/:id` | `UpdateTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
 | PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`; 409 if the version is stale; 400 `CROSS_BOARD_MOVE` if the column is on another board | MEMBER | Jacob |
 | DELETE | `/tasks/:id` | — | 204 | MEMBER | Jacob |
+| POST | `/columns` | `CreateColumnBody` | `Column` (201), added at the right end of the board | MEMBER | Jacob |
+| PATCH | `/columns/:id` | `UpdateColumnBody` | `Column` | MEMBER | Jacob |
+| DELETE | `/columns/:id` | — | 204; also deletes the column's tasks | ADMIN (proposed) | Jacob |
 | POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
 
 ## Errors
@@ -43,7 +46,7 @@ to everyone who has joined that board.
 
 **Client → server:** `board.join`, `board.leave`
 
-**Server → client:** `task.created`, `task.updated`, `task.moved`, `task.deleted`, `presence`
+**Server → client:** `task.created`, `task.updated`, `task.moved`, `task.deleted`, `column.created`, `column.updated`, `column.deleted`, `presence`
 
 ## Ordering and conflicts
 
