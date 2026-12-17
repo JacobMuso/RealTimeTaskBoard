@@ -19,6 +19,13 @@ The source of truth for request/response shapes and WebSocket events is
 | PATCH | `/columns/:id` | `UpdateColumnBody` | `Column` | MEMBER | Jacob |
 | DELETE | `/columns/:id` | — | 204; also deletes the column's tasks | ADMIN (proposed) | Jacob |
 | POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
+| POST | `/workspaces` | `CreateWorkspaceBody` | `Workspace` | signed in | Carolyn G |
+| PATCH | `/workspaces/:id` | `UpdateWorkspaceBody` | `Workspace` | ADMIN | Carolyn G |
+| DELETE | `/workspaces/:id` | — | 204 | ADMIN | Carolyn G |
+| POST | `/workspaces/:id/boards` | `CreateBoardBody` | `Board` | MEMBER | Carolyn G |
+| PATCH | `/boards/:id` | `UpdateBoardBody` | `Board` | MEMBER | Carolyn G |
+| DELETE | `/boards/:id` | — | 204 | ADMIN | Carolyn G |
+| PATCH | `/workspaces/:id/members/:userId` | `UpdateMemberRoleBody` | `Membership` | ADMIN | Carolyn G |
 
 ## Errors
 
