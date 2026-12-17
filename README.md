@@ -31,6 +31,16 @@ npm run dev:api      # http://localhost:4000
 npm run dev:web      # http://localhost:5173
 ```
 
+## Checks
+
+These run in CI on every pull request; run them locally before opening one.
+
+```bash
+npm run lint         # ESLint
+npm run typecheck    # TypeScript, every workspace
+npm test             # API integration tests (needs Postgres running and migrated)
+```
+
 ## Who owns what
 
 | Area | Owner |

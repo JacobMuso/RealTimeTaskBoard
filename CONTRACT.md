@@ -11,10 +11,13 @@ The source of truth for request/response shapes and WebSocket events is
 | GET | `/health` | — | `{ ok: true }` | none | Jacob |
 | GET | `/auth/me` | — | current user | signed in | Carolyn G |
 | GET | `/boards/:id` | — | board + columns + tasks | VIEWER | Carolyn G |
-| POST | `/tasks` | `CreateTaskBody` | `Task` | MEMBER | Jacob |
+| POST | `/tasks` | `CreateTaskBody` | `Task` (201), added at the bottom of the column | MEMBER | Jacob |
 | PATCH | `/tasks/:id` | `UpdateTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
-| PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
+| PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`; 409 if the version is stale; 400 `CROSS_BOARD_MOVE` if the column is on another board | MEMBER | Jacob |
 | DELETE | `/tasks/:id` | — | 204 | MEMBER | Jacob |
+| POST | `/columns` | `CreateColumnBody` | `Column` (201), added at the right end of the board | MEMBER | Jacob |
+| PATCH | `/columns/:id` | `UpdateColumnBody` | `Column` | MEMBER | Jacob |
+| DELETE | `/columns/:id` | — | 204; also deletes the column's tasks | ADMIN (proposed) | Jacob |
 | POST | `/workspaces/:id/invites` | `CreateInviteBody` | invite | ADMIN | Carolyn G |
 | POST | `/workspaces` | `CreateWorkspaceBody` | `Workspace` | signed in | Carolyn G |
 | PATCH | `/workspaces/:id` | `UpdateWorkspaceBody` | `Workspace` | ADMIN | Carolyn G |
@@ -24,6 +27,25 @@ The source of truth for request/response shapes and WebSocket events is
 | DELETE | `/boards/:id` | — | 204 | ADMIN | Carolyn G |
 | PATCH | `/workspaces/:id/members/:userId` | `UpdateMemberRoleBody` | `Membership` | ADMIN | Carolyn G |
 
+## Errors
+
+Every non-2xx response has the same body (`ApiErrorBody` in `packages/shared`):
+
+```json
+{ "error": { "code": "VERSION_CONFLICT", "message": "Task was changed by someone else", "details": {} } }
+```
+
+| Status | `code` | When |
+|---|---|---|
+| 400 | `VALIDATION_FAILED` | Body failed its Zod schema. `details` lists `{ path, message }` for each problem. |
+| 400 | `INVALID_JSON` | Body isn't valid JSON |
+| 400 | other codes | A rule specific to the route, e.g. `CROSS_BOARD_MOVE` |
+| 401 | `UNAUTHENTICATED` | Not signed in (Carolyn, week 2) |
+| 403 | `FORBIDDEN` | Signed in but the role is too low (Carolyn, week 4) |
+| 404 | `NOT_FOUND` | No such record or route |
+| 409 | `VERSION_CONFLICT` | The `version` sent is stale. `details.current` is the latest copy. |
+| 500 | `INTERNAL` | Bug on the server; details are logged, not sent |
+
 ## WebSocket (`/ws`)
 
 All changes go through REST. After a change is saved, the server sends the matching event
@@ -31,7 +53,7 @@ to everyone who has joined that board.
 
 **Client → server:** `board.join`, `board.leave`
 
-**Server → client:** `task.created`, `task.updated`, `task.moved`, `task.deleted`, `presence`
+**Server → client:** `task.created`, `task.updated`, `task.moved`, `task.deleted`, `column.created`, `column.updated`, `column.deleted`, `presence`
 
 ## Ordering and conflicts
 
