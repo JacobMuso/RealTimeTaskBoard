@@ -1,6 +1,14 @@
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { BoardPage } from "./pages/BoardPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
-// TODO: add routing (Login, Board, Settings) once pages exist.
 export function App() {
-  return <BoardPage />;
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<BoardPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
