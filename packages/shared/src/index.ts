@@ -1,7 +1,6 @@
 // The API contract. Both apps import from here.
 // Changes to this file need approval from both developers.
 // C. Gorski  12/22/26:  PR#3: Added workspace and board schemas
-// C. Gorski  12/27/26:  PR#3: Trim whitespace from name fields
 import { z } from "zod";
 
 export const Role = z.enum(["ADMIN", "MEMBER", "VIEWER"]);
