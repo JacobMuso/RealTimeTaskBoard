@@ -1,5 +1,6 @@
 // The API contract. Both apps import from here.
 // Changes to this file need approval from both developers.
+// C. Gorski  12/22/26:  PR#3: Added workspace and board schemas
 import { z } from "zod";
 
 export const Role = z.enum(["ADMIN", "MEMBER", "VIEWER"]);
@@ -70,6 +71,32 @@ export const CreateInviteBody = z.object({
   role: Role,
 });
 export type CreateInviteBody = z.infer<typeof CreateInviteBody>;
+
+export const CreateWorkspaceBody = z.object({
+  name: z.string().trim().min(1).max(100),
+});
+export type CreateWorkspaceBody = z.infer<typeof CreateWorkspaceBody>;
+
+export const UpdateWorkspaceBody = z.object({
+  name: z.string().trim().min(1).max(100),
+});
+export type UpdateWorkspaceBody = z.infer<typeof UpdateWorkspaceBody>;
+
+export const CreateBoardBody = z.object({
+  workspaceId: z.string().uuid(),
+  name: z.string().trim().min(1).max(100),
+});
+export type CreateBoardBody = z.infer<typeof CreateBoardBody>;
+
+export const UpdateBoardBody = z.object({
+  name: z.string().trim().min(1).max(100),
+});
+export type UpdateBoardBody = z.infer<typeof UpdateBoardBody>;
+
+export const UpdateMemberRoleBody = z.object({
+  role: Role,
+});
+export type UpdateMemberRoleBody = z.infer<typeof UpdateMemberRoleBody>;
 
 // ---- Errors ----
 // Every non-2xx response from the API has this shape.
