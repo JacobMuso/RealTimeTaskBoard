@@ -12,7 +12,8 @@
   "dependencies": {
     "@taskboard/shared": "*",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react-dom": "^18.3.0",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@types/react": "^18.3.0",
