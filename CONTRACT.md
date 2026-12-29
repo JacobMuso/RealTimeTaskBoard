@@ -1,4 +1,5 @@
 <!-- C. Gorski  12/28/26:  PR#6: Added Google sign-in and logout endpoints -->
+<!-- C. Gorski  12/29/26:  PR#9: Set GET /boards/:id to return BoardDetail -->
 
 # API contract
 
@@ -15,7 +16,7 @@ The source of truth for request/response shapes and WebSocket events is
 | GET | `/auth/google` | — | redirect to Google | none | Carolyn G |
 | GET | `/auth/google/callback` | — | redirect to app + sets session | none | Carolyn G |
 | POST | `/auth/logout` | — | 204 | signed in | Carolyn G |
-| GET | `/boards/:id` | — | board + columns + tasks | VIEWER | Carolyn G |
+| GET | `/boards/:id` | — | `BoardDetail` | VIEWER | Carolyn G |
 | POST | `/tasks` | `CreateTaskBody` | `Task` (201), added at the bottom of the column | MEMBER | Jacob |
 | PATCH | `/tasks/:id` | `UpdateTaskBody` | `Task`, or 409 if the version is stale | MEMBER | Jacob |
 | PATCH | `/tasks/:id/move` | `MoveTaskBody` | `Task`; 409 if the version is stale; 400 `CROSS_BOARD_MOVE` if the column is on another board | MEMBER | Jacob |
