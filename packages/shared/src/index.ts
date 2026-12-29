@@ -1,6 +1,7 @@
 // The API contract. Both apps import from here.
 // Changes to this file need approval from both developers.
 // C. Gorski  12/22/26:  PR#3: Added workspace and board schemas
+// C. Gorski  12/28/26:  PR#7: Added BoardDetail and ColumnWithTasks schemas
 import { z } from "zod";
 
 export const Role = z.enum(["ADMIN", "MEMBER", "VIEWER"]);
@@ -30,6 +31,16 @@ export const Board = z.object({
   workspaceId: z.string().uuid(),
 });
 export type Board = z.infer<typeof Board>;
+
+export const ColumnWithTasks = Column.extend({
+  tasks: z.array(Task),
+});
+export type ColumnWithTasks = z.infer<typeof ColumnWithTasks>;
+
+export const BoardDetail = Board.extend({
+  columns: z.array(ColumnWithTasks),
+});
+export type BoardDetail = z.infer<typeof BoardDetail>;
 
 // ---- Request bodies ----
 export const CreateTaskBody = Task.pick({ title: true, description: true, columnId: true });
