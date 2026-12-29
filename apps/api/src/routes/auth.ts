@@ -1,6 +1,7 @@
 // C. Gorski  12/29/26:  PR#10: Added Google sign-in redirect
 // Owner: auth & roles workstream.
 import { Router } from "express";
+import { asyncHandler, HttpError } from "../http.js";
 
 export const authRouter = Router();
 
@@ -16,3 +17,10 @@ authRouter.get("/google", (_req, res) => {
   });
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
 });
+
+authRouter.get("/google/callback", asyncHandler(async (req, res) => {
+  if (typeof req.query.code !== "string") {
+    throw new HttpError(400, "VALIDATION_FAILED", "Missing sign-in code");
+  }
+  res.send("Got a code"); // temporary, we replace this next
+}));
