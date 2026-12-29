@@ -1,6 +1,6 @@
 // Owner: real-time & infra workstream.
 
-// J. Musovic  12/29/26:  PR#9: Show task title and description
+// J. Musovic  12/29/26:  PR#10: Show task title and description
 
 import type { Task } from "@taskboard/shared";
 
