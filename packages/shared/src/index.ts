@@ -37,6 +37,8 @@ export const ColumnWithTasks = Column.extend({
 });
 export type ColumnWithTasks = z.infer<typeof ColumnWithTasks>;
 
+// TODO: may switch to flat lists (columns + tasks) if live updates are easier that way. Decide with Jacob.
+
 export const BoardDetail = Board.extend({
   columns: z.array(ColumnWithTasks),
 });
