@@ -1,5 +1,6 @@
 // J. Musovic  12/29/26:  PR#10: Load board from the API
-// Owner: real-time & infra workstream.
+// J. Musovic  12/31/26:  PR#12: Handle created and updated tasks
+// Owner: real-time & infra workstream (Jacob).
 
 // useState and useEffect are React "hooks": functions that give a component memory
 // (useState) and let it run code after it has been drawn on screen (useEffect).
@@ -82,6 +83,14 @@ export function Board() {
     // Empty means "run once, after the first render". Leaving it out would refetch after every render.
   }, []);
 
+  function handleTaskCreated(task: Task) {
+  setTasks((current) => [...current, task]); // a new array: the old tasks plus this one
+}
+function handleTaskUpdated(updated: Task) {
+  // For each task: if task.id === updated.id, return updated; otherwise return task
+  setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task))); 
+}
+
   // Returning early shows something else while there's no board to draw.
   if (loading) return <p>Loading board…</p>;
 
@@ -102,6 +111,10 @@ export function Board() {
           column={column}
           // .filter() returns a new array with only the tasks that belong to this column.
           tasks={tasks.filter((task) => task.columnId === column.id)}
+          // Pass the callback to the column so it can call it when a new task is created.
+          onTaskCreated={handleTaskCreated}
+          // Pass the callback to the column so it can call it when a task is updated.
+          onTaskUpdated={handleTaskUpdated}
         />
       ))}
     </div>
