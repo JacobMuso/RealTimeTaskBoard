@@ -38,5 +38,19 @@ authRouter.get("/google/callback", asyncHandler(async (req, res) => {
     if (!tokenResponse.ok) {
         throw new HttpError(401, "UNAUTHENTICATED", "Google sign-in failed");
     }
-    res.send("Got a code"); // temporary, we replace this next
+
+    const tokenData = await tokenResponse.json();
+
+    const profileResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    if (!profileResponse.ok) {
+        throw new HttpError(401, "UNAUTHENTICATED", "Google sign-in failed");
+    }
+
+    const profile = await profileResponse.json();
+    res.json(profile); // temporary, so we can see what Google sends
+
+
 }));
