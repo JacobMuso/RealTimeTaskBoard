@@ -8,7 +8,18 @@ export const authRouter = Router();
 
 // TODO: session cookie, state check, error if OAuth settings are missing, logout, GET /auth/me
 
-authRouter.get("/me", (_req, res) => res.status(501).json({ error: "Not implemented" }));
+authRouter.get("/me", asyncHandler(async (req, res) => {
+  if (typeof req.signedCookies.session !== "string") {
+    throw new HttpError(401, "UNAUTHENTICATED", "Not signed in");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: req.signedCookies.session },
+  });
+  if (!user) throw new HttpError(401, "UNAUTHENTICATED", "Not signed in");
+
+  res.json({ id: user.id, email: user.email, name: user.name });
+}));
 
 authRouter.get("/google", (_req, res) => {
   const params = new URLSearchParams({
