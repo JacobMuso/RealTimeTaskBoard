@@ -6,7 +6,9 @@ import { prisma } from "../db.js";
 
 export const authRouter = Router();
 
-// TODO: session cookie, state check, error if OAuth settings are missing, logout, GET /auth/meauthRouter.get("/me", (_req, res) => res.status(501).json({ error: "Not implemented" }));
+// TODO: session cookie, state check, error if OAuth settings are missing, logout, GET /auth/me
+
+authRouter.get("/me", (_req, res) => res.status(501).json({ error: "Not implemented" }));
 
 authRouter.get("/google", (_req, res) => {
   const params = new URLSearchParams({
