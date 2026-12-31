@@ -21,6 +21,11 @@ authRouter.get("/me", asyncHandler(async (req, res) => {
   res.json({ id: user.id, email: user.email, name: user.name });
 }));
 
+authRouter.post("/logout", (_req, res) => {
+  res.clearCookie("session");
+  res.status(204).end();
+});
+
 authRouter.get("/google", (_req, res) => {
   const params = new URLSearchParams({
     client_id: process.env.OAUTH_CLIENT_ID ?? "",
