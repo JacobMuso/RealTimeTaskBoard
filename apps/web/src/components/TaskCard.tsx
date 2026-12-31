@@ -10,7 +10,7 @@ export function TaskCard({ task }: { task: Task }) {
   return (
   <div style={{ padding: 8, background: "white", borderRadius: 6, marginBottom: 8 }}>
     {task.title} 
-    //show a description if it exists
+    {/* Show the description if there is one */}
     {task.description && <p>{task.description}</p>}
   </div>);
   
