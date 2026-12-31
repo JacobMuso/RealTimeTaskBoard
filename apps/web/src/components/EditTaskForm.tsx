@@ -1,3 +1,6 @@
+// EditTaskForm.tsx
+// Owner: real-time & infra workstream (Jacob).
+// J. Musovic  12/31/26:  PR#12: Added edit form with version conflict message
 import { useState, type FormEvent } from "react";
 import type { Task } from "@taskboard/shared";
 import { api, ApiError } from "../api/client";
@@ -22,7 +25,7 @@ export function EditTaskForm({ task, onTaskUpdated, onClose }: EditTaskFormProps
 
     try {
       
-    // YOUR TURN: call api.updateTask with the task's id and an UpdateTaskBody containing the title, description, and version.
+   // call api.updateTask with the task's id and an UpdateTaskBody containing the title, description, and version.
     // If it succeeds, call onTaskUpdated with the updated task and onClose to close the form.
     // If it fails with a 409, call onTaskUpdated with the current task from the error details,
     // and setError to a message that tells the user what happened.
