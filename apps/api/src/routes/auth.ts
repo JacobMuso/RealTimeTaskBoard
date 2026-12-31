@@ -62,5 +62,11 @@ authRouter.get("/google/callback", asyncHandler(async (req, res) => {
     update: { name: profile.name },
     create: { email: profile.email, name: profile.name },
   });
-  res.json(user); // temporary, the cookie comes next
+  res.cookie("session", user.id, {
+  signed: true,
+  httpOnly: true,
+  sameSite: "lax",
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+});
+res.redirect(process.env.WEB_URL ?? "http://localhost:5173");
 }));
