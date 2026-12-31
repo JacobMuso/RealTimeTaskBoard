@@ -2,6 +2,7 @@
 // Owner: auth & roles workstream.
 import { Router } from "express";
 import { asyncHandler, HttpError } from "../http.js";
+import { prisma } from "../db.js";
 
 export const authRouter = Router();
 
@@ -50,7 +51,17 @@ authRouter.get("/google/callback", asyncHandler(async (req, res) => {
     }
 
     const profile = await profileResponse.json();
-    res.json(profile); // temporary, so we can see what Google sends
+
+    if (!profile.email_verified) {
+        throw new HttpError(401, "UNAUTHENTICATED", "Google email is not verified");
+    }
+
+    const user = await prisma.user.upsert({
+        where: { email: profile.email },
+        update: { name: profile.name },
+        create: { email: profile.email, name: profile.name },
+    });
+    res.json(user); // temporary, the cookie comes next
 
 
 }));
