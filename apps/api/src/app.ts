@@ -1,5 +1,7 @@
+// C. Gorski  12/31/26:  PR#13: Added cookie parsing
 // Builds the Express app and HTTP server without starting it, so tests can
 // start their own copy on a random port. index.ts starts the real one.
+import cookieParser from "cookie-parser";
 import express from "express";
 import { createServer } from "node:http";
 import { errorHandler, notFoundHandler } from "./http.js";
@@ -13,6 +15,7 @@ import { attachWebSocketServer } from "./ws/index.js";
 export function createAppServer() {
   const app = express();
   app.use(express.json());
+  app.use(cookieParser(process.env.SESSION_SECRET));
 
   app.get("/health", (_req, res) => res.json({ ok: true }));
   app.use("/auth", authRouter);
