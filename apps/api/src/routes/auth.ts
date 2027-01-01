@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 
 export const authRouter = Router();
 
-// TODO: session cookie, state check, error if OAuth settings are missing, logout, GET /auth/me
+// TODO: error if OAuth settings are missing, secure cookies on AWS
 
 authRouter.get("/me", asyncHandler(async (req, res) => {
   if (typeof req.signedCookies.session !== "string") {
@@ -52,9 +52,9 @@ authRouter.get("/google/callback", asyncHandler(async (req, res) => {
   }
 
   if (typeof req.query.state !== "string" || req.query.state !== req.signedCookies.oauth_state) {
-  throw new HttpError(400, "VALIDATION_FAILED", "Sign-in expired, please try again");
-}
-res.clearCookie("oauth_state");
+    throw new HttpError(400, "VALIDATION_FAILED", "Sign-in expired, please try again");
+  }
+  res.clearCookie("oauth_state");
 
 
   const tokenParams = new URLSearchParams({
@@ -96,10 +96,10 @@ res.clearCookie("oauth_state");
     create: { email: profile.email, name: profile.name },
   });
   res.cookie("session", user.id, {
-  signed: true,
-  httpOnly: true,
-  sameSite: "lax",
-  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-});
-res.redirect(process.env.WEB_URL ?? "http://localhost:5173");
+    signed: true,
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+  });
+  res.redirect(process.env.WEB_URL ?? "http://localhost:5173");
 }));
