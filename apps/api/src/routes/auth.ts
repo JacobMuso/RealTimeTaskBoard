@@ -3,6 +3,7 @@
 import { Router } from "express";
 import { asyncHandler, HttpError } from "../http.js";
 import { prisma } from "../db.js";
+import { randomUUID } from "node:crypto";
 
 export const authRouter = Router();
 
@@ -27,19 +28,34 @@ authRouter.post("/logout", (_req, res) => {
 });
 
 authRouter.get("/google", (_req, res) => {
+  const state = randomUUID(); // new: a random ticket
+  res.cookie("oauth_state", state, { // new: copy 1, in the browser
+    signed: true,
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 10 * 60 * 1000, // 10 minutes
+  });
+
   const params = new URLSearchParams({
     client_id: process.env.OAUTH_CLIENT_ID ?? "",
     redirect_uri: process.env.OAUTH_REDIRECT_URI ?? "",
     scope: "openid email profile",
     response_type: "code",
+    state, // new: copy 2, in the link to Google
   });
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
 });
-
 authRouter.get("/google/callback", asyncHandler(async (req, res) => {
   if (typeof req.query.code !== "string") {
     throw new HttpError(400, "VALIDATION_FAILED", "Missing sign-in code");
   }
+
+  if (typeof req.query.state !== "string" || req.query.state !== req.signedCookies.oauth_state) {
+  throw new HttpError(400, "VALIDATION_FAILED", "Sign-in expired, please try again");
+}
+res.clearCookie("oauth_state");
+
+
   const tokenParams = new URLSearchParams({
     code: req.query.code,
     client_id: process.env.OAUTH_CLIENT_ID ?? "",
