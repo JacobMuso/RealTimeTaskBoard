@@ -1,3 +1,4 @@
+// C. Gorski  1/1/27:  PR#14: Tests now sign in before sending requests
 // Integration tests for the task and column APIs.
 // They start the real app on a random port and talk to a real Postgres, so the
 // database must be running and migrated (locally: npm run db:up && npm run db:migrate).
@@ -6,6 +7,7 @@
 // Run with: npm test
 import "../src/env.js"; // loads DATABASE_URL from the repo-root .env when running locally
 import assert from "node:assert/strict";
+import { createHmac, randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -14,13 +16,31 @@ import type { ServerEvent } from "@taskboard/shared";
 import { createAppServer } from "../src/app.js";
 import { prisma } from "../src/db.js";
 
+// CI has no .env, so fall back to a test-only secret. Must be set before the app is created.
+process.env.SESSION_SECRET ||= "test-secret";
+
 const server = createAppServer();
 let base = "";
+let userId = "";
+let cookie = ""; // sent with every request, so the tests count as signed in
+
+/** Builds the same signed session cookie that the server sets on sign-in. */
+function signSession(id: string) {
+  const stamp = createHmac("sha256", process.env.SESSION_SECRET!).update(id).digest("base64").replace(/=+$/, "");
+  return `session=${encodeURIComponent(`s:${id}.${stamp}`)}`;
+}
+
 const ids = { workspace: "", board: "", otherBoard: "", todo: "", done: "", elsewhere: "" };
 
 before(async () => {
   await new Promise<void>((resolve) => server.listen(0, resolve));
   base = `http://localhost:${(server.address() as AddressInfo).port}`;
+
+  const user = await prisma.user.create({
+    data: { email: `api-test-${randomUUID()}@taskboard.local`, name: "API test user" },
+  });
+  userId = user.id;
+  cookie = signSession(user.id);
 
   const workspace = await prisma.workspace.create({
     data: {
@@ -52,6 +72,7 @@ after(async () => {
   await prisma.column.deleteMany({ where: inWorkspace });
   await prisma.board.deleteMany({ where: { workspaceId: ids.workspace } });
   await prisma.workspace.delete({ where: { id: ids.workspace } });
+  await prisma.user.delete({ where: { id: userId } });
   await prisma.$disconnect();
   server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -61,7 +82,7 @@ after(async () => {
 async function api(method: string, path: string, body?: unknown): Promise<{ status: number; body: any }> {
   const res = await fetch(base + path, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", cookie },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
