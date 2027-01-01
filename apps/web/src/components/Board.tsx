@@ -1,5 +1,6 @@
 // J. Musovic  12/29/26:  PR#10: Load board from the API
 // J. Musovic  12/31/26:  PR#12: Handle created and updated tasks
+// J. Musovic  1/1/27:  PR#13: Apply live updates; sort by position
 // Owner: real-time & infra workstream (Jacob).
 
 // useState and useEffect are React "hooks": functions that give a component memory
@@ -8,9 +9,12 @@ import { useEffect, useState } from "react";
 
 // "import type" brings in types only; it disappears when the code is compiled.
 // The Column type is renamed to ColumnData because the Column component below has the same name.
-import type { Column as ColumnData, Task } from "@taskboard/shared";
+import type { Column as ColumnData, ServerEvent, Task } from "@taskboard/shared";
 
-// The API client from step 1.
+// Opens the live WebSocket connection.
+import { connectToBoard } from "../api/boardSocket";
+
+// The API client: one function per REST endpoint.
 import { api } from "../api/client";
 
 // The component that draws one column.
@@ -83,13 +87,77 @@ export function Board() {
     // Empty means "run once, after the first render". Leaving it out would refetch after every render.
   }, []);
 
-  function handleTaskCreated(task: Task) {
-  setTasks((current) => [...current, task]); // a new array: the old tasks plus this one
-}
-function handleTaskUpdated(updated: Task) {
-  // For each task: if task.id === updated.id, return updated; otherwise return task
-  setTasks((current) => current.map((task) => (task.id === updated.id ? updated : task))); 
-}
+  // Puts a task from the server into our list, whether it's new or changed.
+  // Our own changes arrive twice: once as the API's reply and once over the WebSocket.
+  // This function can safely run twice with the same task, so that doesn't matter.
+  function saveTask(incoming: Task) {
+    // Passing a function to setTasks gives us the latest list, even if several
+    // changes arrive close together.
+    setTasks((current) => {
+      // Look for a task with the same ID, like std::find_if.
+      // find returns undefined if there isn't one.
+      const existing = current.find((task) => task.id === incoming.id);
+
+      if (!existing) {
+        // The task is new: return a new array with everything in current, plus incoming.
+        return [...current, incoming];
+      } else if (incoming.version < existing.version) {
+        // Messages can arrive late. We already have something newer, so change nothing.
+        return current;
+      } else {
+        // It's an update: swap in the new copy and keep every other task as it is.
+        return current.map((task) => (task.id === incoming.id ? incoming : task));
+      }
+    });
+  }
+
+  // Runs for every message from the server and updates the matching piece of state.
+  function handleServerEvent(event: ServerEvent) {
+    // event.type says which kind of message this is. Inside each case, TypeScript knows
+    // which fields exist, like std::visit on a std::variant.
+    switch (event.type) {
+      // These three all carry a full task, so they share the same code.
+      // Cases fall through to the next one, just like in C++.
+      case "task.created":
+      case "task.updated":
+      case "task.moved":
+        saveTask(event.task);
+        break;
+
+      // A deleted task only carries its ID. filter keeps every task except that one.
+      case "task.deleted":
+        setTasks((current) => current.filter((task) => task.id !== event.taskId));
+        break;
+
+      // Add the new column. The list is sorted by position when it's drawn.
+      case "column.created":
+        setColumns((current) => [...current, event.column]);
+        break;
+
+      // Swap in the renamed or reordered column.
+      case "column.updated":
+        setColumns((current) =>
+          current.map((column) => (column.id === event.column.id ? event.column : column))
+        );
+        break;
+
+      // Remove the column and its tasks. The server deletes the tasks too, but sends no
+      // separate task.deleted messages for them.
+      case "column.deleted":
+        setColumns((current) => current.filter((column) => column.id !== event.columnId));
+        setTasks((current) => current.filter((task) => task.columnId !== event.columnId));
+        break;
+
+      // "presence" is the only event left. We'll handle it once sign-in works.
+      default:
+        break;
+    }
+  }
+
+  // Connect once, after the first render. connectToBoard returns its disconnect function,
+  // and this arrow function passes it back to React, which calls it when the board closes.
+  // This must stay above the early returns below: React needs every hook to run every time.
+  useEffect(() => connectToBoard(BOARD_ID, handleServerEvent), []);
 
   // Returning early shows something else while there's no board to draw.
   if (loading) return <p>Loading board…</p>;
@@ -102,19 +170,23 @@ function handleTaskUpdated(updated: Task) {
   return (
     <div style={{ display: "flex", gap: 16 }}>
       {/* .map() runs the function on each column and returns a new array, here of <Column> elements. */}
-      {columns.map((column) => (
+      {[...columns].sort((a, b) => a.position - b.position).map((column) => (
         <Column
           // key lets React tell the columns apart between renders. It must be unique and stable,
           // so use the ID and not the array index.
           key={column.id}
           // Props are the component's inputs, like function arguments.
           column={column}
-          // .filter() returns a new array with only the tasks that belong to this column.
-          tasks={tasks.filter((task) => task.columnId === column.id)}
+          // filter picks this column's tasks, and sort puts them in order by position.
+          // A negative result from a - b means a comes first. It's safe to sort here
+          // because filter has already made a new array.
+          tasks={tasks
+            .filter((task) => task.columnId === column.id)
+            .sort((a, b) => a.position - b.position)}
           // Pass the callback to the column so it can call it when a new task is created.
-          onTaskCreated={handleTaskCreated}
+          onTaskCreated={saveTask}
           // Pass the callback to the column so it can call it when a task is updated.
-          onTaskUpdated={handleTaskUpdated}
+          onTaskUpdated={saveTask}
         />
       ))}
     </div>
