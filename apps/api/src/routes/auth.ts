@@ -30,6 +30,7 @@ authRouter.post("/logout", (_req, res) => {
 
 authRouter.get("/google", (_req, res) => {
   const state = randomUUID(); // new: a random ticket
+  // Temporary cookie, only used to verify the Google sign-in.
   res.cookie("oauth_state", state, { // new: copy 1, in the browser
     signed: true,
     httpOnly: true,
@@ -95,6 +96,7 @@ authRouter.get("/google/callback", asyncHandler(async (req, res) => {
     update: { name: profile.name },
     create: { email: profile.email, name: profile.name },
   });
+  // Keeps the user signed in for 7 days.
   res.cookie("session", user.id, {
     signed: true,
     httpOnly: true,
