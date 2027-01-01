@@ -1,4 +1,5 @@
 // C. Gorski  12/31/26:  PR#11: Added Google sign-in and callback, saves the user
+// C. Gorski  1/1/27:  PR#13: Added session cookie, state check, /auth/me and logout
 // Owner: auth & roles workstream.
 import { Router } from "express";
 import { asyncHandler, HttpError } from "../http.js";

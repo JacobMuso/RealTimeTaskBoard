@@ -1,4 +1,4 @@
-// C. Gorski  12/31/26:  PR#12: Added cookie parsing
+// C. Gorski  12/31/26:  PR#13: Added cookie parsing
 // Builds the Express app and HTTP server without starting it, so tests can
 // start their own copy on a random port. index.ts starts the real one.
 import cookieParser from "cookie-parser";
